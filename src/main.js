@@ -775,7 +775,7 @@ function openLetter(){
 
         <div id="signature">
 
-            <img src="${BASE}assets/images/Wolf Boy.jpg" id="wolfImg">
+            <img src="${BASE}assets/images/Wolf_boy.jpg" id="wolfImg">
 
         </div>
 
