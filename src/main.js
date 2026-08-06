@@ -314,6 +314,7 @@ function startTimeline(){
 
         subtitle.innerHTML =
         "✨ Something magical catches your eye...";
+        "Click the Firefly!"
 
         fireflyVisible = true;
 
@@ -609,7 +610,7 @@ function showLetterScene(){
 
     title.innerHTML = "";
 
-    subtitle.innerHTML = "💌 Someone left you a little message...";
+    subtitle.innerHTML = "💌 Click the Letter...";
 
     scene.classList.add("letterScene");
 
@@ -697,7 +698,7 @@ function openLetter(){
 
         <div id="paper">
 
-            <h2>A Little Letter For You </h2>
+            <h2>A Little something For You </h2>
 
             <h4>
 
@@ -775,7 +776,7 @@ function openLetter(){
 
         <div id="signature">
 
-            <img src="${BASE}assets/images/fox.png" id="wolfImg">
+            <img src="${BASE}assets/images/Wolf Boy.jpg" id="wolfImg">
 
         </div>
 
