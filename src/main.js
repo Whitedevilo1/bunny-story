@@ -31,7 +31,7 @@ const BASE = import.meta.env.BASE_URL;
 /* ---------- Story Music (Scene 1 → Scene 6) ---------- */
 
 const storyMusic = new Audio(
-    BASE + "assets/music/we_have_come_a_long_way.mp3"
+    BASE + "assets/music/we_have_come_a_long_way.wav"
 );
 
 storyMusic.volume = 0.45;
@@ -40,7 +40,7 @@ storyMusic.loop = false;
 /* ---------- Ending Piano (Scene 7) ---------- */
 
 const endingMusic = new Audio(
-    BASE + "assets/music/silent_voice_piano.mp3"
+    BASE + "assets/music/silent_voice_piano.wav"
 );
 
 endingMusic.volume = 0;
