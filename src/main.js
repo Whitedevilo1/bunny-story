@@ -312,9 +312,8 @@ function startTimeline(){
 
         showScene(scenes.firefly);
 
-        subtitle.innerHTML =
-        "✨ Something magical catches your eye..."
-        "Click the Firefly!";
+       subtitle.innerHTML =
+       "✨ Something magical catches your eye...<br><br>Click the Firefly!";
 
         fireflyVisible = true;
 
