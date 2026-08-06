@@ -18,7 +18,7 @@ foxReveal:"assets/images/scene5_fox.png",
 
 letter:"assets/images/scene6_letter.png",
 
-hilltop:"assets/images/scene7_hilltop.png"
+hilltop:"assets/images/scene7_hilltop.jpg"
 
 };
 
@@ -688,21 +688,6 @@ function openLetter(){
     // Prevent opening twice
     if(document.getElementById("openLetter")) return;
 
-    // Play background music
-    meiBhagaAudio.currentTime = 0;
-
-    meiBhagaAudio.play().catch(() => {});
-
-    // Optional paper opening sound
-    const audio = document.getElementById("letterAudio");
-
-    if(audio){
-
-        audio.currentTime = 0;
-
-        audio.play().catch(() => {});
-
-    }
 
     const letter = document.createElement("div");
 
@@ -798,50 +783,35 @@ function openLetter(){
 
     app.appendChild(letter);
 
-    typePoem();
+  //  typePoem();
 
     // Move to final hilltop scene after the letter
 
     // When the story soundtrack ends,
 // smoothly transition to the piano scene.
 
-storyMusic.onended = () => {
+setTimeout(() => {
 
     fadeToEndingMusic();
 
     letter.animate(
-
     [
-
         {
-
             opacity:1,
-
             transform:"scale(1)"
-
         },
-
         {
-
             opacity:0,
-
-            transform:"scale(0.96)"
-
+            transform:"scale(.96)"
         }
-
     ],
-
     {
-
         duration:1500,
-
         fill:"forwards",
-
         easing:"ease"
-
     });
 
-    setTimeout(()=>{
+    setTimeout(() => {
 
         letter.remove();
 
@@ -849,10 +819,26 @@ storyMusic.onended = () => {
 
     },1500);
 
-    };
+},22000);
 
 }
 
+/* ==========================================
+        HILL DARK OVERLAY
+========================================== */
+
+const hillGlow = document.createElement("div");
+
+let revealX = window.innerWidth/2;
+let revealY = window.innerHeight/2;
+
+let revealRunning=false;
+let revealRadius = 70;
+
+hillGlow.id = "hillGlow";
+hillGlow.style.display = "none";
+
+app.appendChild(hillGlow);
 
 /* ==========================================
         HILLTOP SCENE
@@ -860,29 +846,67 @@ storyMusic.onended = () => {
 
 function showHilltopScene(){
 
-    fadeToEndingMusic();
-
     sceneState = "hilltop";
 
     showScene(scenes.hilltop);
+    hillGlow.style.display = "block";
+    hillGlow.style.opacity = "1";
+
     scene.animate(
-
- [
-    { transform:"scale(1.08)" },
-    { transform:"scale(1.00)" }
- ],
-
- {
-    duration:90000,
-    fill:"forwards",
-    easing:"linear"
- });
+    [
+        { transform:"scale(1.08)" },
+        { transform:"scale(1.00)" }
+    ],
+    {
+        duration:90000,
+        fill:"forwards",
+        easing:"linear"
+    });
 
     title.innerHTML = "";
-
     subtitle.innerHTML = "";
 
+
+    startFireflyReveal();
+
+    
     typeSkyMessage();
+
+}
+
+/* ==========================================
+        FLOATING LANTERNS
+========================================== */
+
+function startLanterns(){
+
+    if(document.getElementById("lanternContainer")) return;
+
+    const container=document.createElement("div");
+    container.id="lanternContainer";
+
+    app.appendChild(container);
+
+    for(let i=0;i<35;i++){
+
+        const lantern=document.createElement("div");
+
+        lantern.className="lantern";
+
+        lantern.style.left=Math.random()*100+"%";
+
+        lantern.style.animationDuration=
+            (18+Math.random()*14)+"s";
+
+        lantern.style.animationDelay=
+            (Math.random()*2)+"s";
+
+        lantern.style.transform=
+            `scale(${0.7+Math.random()*0.8})`;
+
+        container.appendChild(lantern);
+
+    }
 
 }
 
@@ -947,10 +971,6 @@ const skyPoem = [
 
 "",
 
-"🌙",
-"I will always be there for you,",
-"No matter what happens.",
-
 ];
 
 
@@ -960,52 +980,375 @@ const skyPoem = [
 
 function typeSkyMessage(){
 
+    const old=document.getElementById("skyMessage");
+
+    if(old) old.remove();
+
     const sky = document.createElement("div");
-
     sky.id = "skyMessage";
-
+    sky.style.zIndex="500";
     app.appendChild(sky);
 
-    let line = 0;
+    let index = 0;
 
-    function next(){
+    function nextPair(){
 
-        if(line >= skyPoem.length) return;
+        if(index >= skyPoem.length) return;
 
-        const p = document.createElement("div");
+        const pair = document.createElement("div");
+        pair.className = "skyPair";
 
-        p.className = "skyLine";
+        // first line
+        if(skyPoem[index] !== ""){
 
-        p.innerHTML = skyPoem[line];
+            const l1 = document.createElement("div");
+            l1.className = "skyLine";
+            l1.textContent = skyPoem[index];
+            pair.appendChild(l1);
 
-        sky.appendChild(p);
+        }
 
-        p.animate([
+        // second line
+        if(
+            index+1 < skyPoem.length &&
+            skyPoem[index+1] !== ""
+        ){
+
+            const l2 = document.createElement("div");
+            l2.className = "skyLine";
+            l2.textContent = skyPoem[index+1];
+            pair.appendChild(l2);
+
+        }
+
+        sky.appendChild(pair);
+
+        createTextSparkles();
+
+        requestAnimationFrame(()=>{
+
+            pair.classList.add("show");
+
+            pair.animate(
+
+           [
+            {
+             opacity:0,
+             transform:"translateY(20px) scale(.9)"
+           },
+
+           {
+             opacity:1,
+             transform:"translateY(0) scale(1)"
+           }
+           ],
+
+           {
+            duration:900,
+            fill:"forwards",
+            easing:"ease-out"
+           }
+
+           );
+
+        });
+
+        // stay for 4.5 sec
+
+          setTimeout(()=>{
+
+             pair.animate(
+
+           [
+           {
+            opacity:1,
+            filter:"blur(0px)"
+           },
+
+          {
+          opacity:0,
+          filter:"blur(10px)"
+          }
+
+          ],
+
+         {
+          duration:900,
+          fill:"forwards"
+         }
+
+         );
+
+         setTimeout(()=>{
+
+            pair.remove();
+
+          },900);
+
+            setTimeout(()=>{
+
+                pair.remove();
+
+            },900);
+
+            },4500);
+
+             index += 2;
+
+             setTimeout(nextPair,5200);
+
+              }
+
+          nextPair();
+
+}
+
+function createTextSparkles(){
+
+    for(let i=0;i<20;i++){
+
+        const s=document.createElement("div");
+
+        s.className="spark";
+
+        s.style.left=
+        (window.innerWidth/2 + Math.random()*500-250)+"px";
+
+        s.style.top=
+        (140 + Math.random()*120)+"px";
+
+        app.appendChild(s);
+
+        s.animate([
 
             {
                 opacity:0,
-                transform:"translateY(20px)"
+                transform:"scale(.2)"
             },
 
             {
                 opacity:1,
-                transform:"translateY(0px)"
+                transform:"scale(1)"
+            },
+
+            {
+                opacity:0,
+                transform:"translateY(-50px) scale(0)"
             }
 
         ],{
 
             duration:1800,
-            fill:"forwards",
-            easing:"ease"
+            easing:"ease-out"
 
         });
 
-        line++;
+        setTimeout(()=>{
 
-        setTimeout(next,2400);
+            s.remove();
+
+        },1800);
 
     }
 
-    next();
+}
+
+function destroyTextSparkles(){
+
+    for(let i=0;i<35;i++){
+
+        const s=document.createElement("div");
+
+        s.className="textSpark";
+
+        s.style.left=(window.innerWidth/2+Math.random()*260-130)+"px";
+
+        s.style.top=(window.innerHeight*0.28+Math.random()*100-50)+"px";
+
+        app.appendChild(s);
+
+        s.animate([
+
+            {
+                opacity:1,
+                transform:"scale(1)"
+            },
+
+            {
+                opacity:0,
+                transform:
+                `translate(
+                ${Math.random()*120-60}px,
+                ${-120-Math.random()*60}px
+                )
+                scale(0)`
+            }
+
+        ],{
+
+            duration:1400,
+            easing:"ease-out"
+
+        });
+
+        setTimeout(()=>{
+
+            s.remove();
+
+        },1400);
+
+    }
+
+}
+
+function animateReveal(){
+
+    if(!revealRunning) return;
+
+    hillGlow.style.setProperty("--fx", revealX + "px");
+    hillGlow.style.setProperty("--fy", revealY + "px");
+    hillGlow.style.setProperty("--radius", revealRadius + "px");
+
+    requestAnimationFrame(animateReveal);
+
+}
+
+function startFireflyReveal(){
+
+    revealRunning=true;
+    firefly.style.display = "block";
+    firefly.style.zIndex = "800";
+    firefly.style.opacity = "1";
+
+    animateReveal();
+
+    const points=[
+
+      {x:.50,y:.18},
+      {x:.50,y:.23},
+      {x:.50,y:.28},
+      {x:.50,y:.33},
+      {x:.50,y:.38},
+      {x:.50,y:.43},
+      {x:.50,y:.48}
+
+];
+    let i=0;
+
+    function fly(){
+
+        if(i>=points.length){
+
+            beatDropReveal();
+
+            return;
+
+        }
+
+        const p=points[i];
+
+        const targetX = window.innerWidth*p.x;
+        const targetY = window.innerHeight*p.y;
+
+        const startX = revealX;
+        const startY = revealY;
+
+        let t = 0;
+
+        const move = setInterval(()=>{
+
+         t += 0.03;
+
+        revealX = startX + (targetX-startX)*t;
+
+        revealY = startY + (targetY-startY)*t;
+
+        firefly.style.left = revealX + "px";
+        firefly.style.top  = revealY + "px";
+
+        if(t>=1){
+
+        clearInterval(move);
+
+        }
+
+         },16);
+
+        createTextSparkles();
+        
+
+        i++;
+
+        setTimeout(fly,5200);
+
+     }
+
+     fly();
+
+}
+
+function beatDropReveal(){
+
+    revealRunning = false;
+
+    firefly.animate(
+
+    [
+
+        {
+            transform:"translate(-50%,-50%) scale(1)"
+        },
+
+        {
+            transform:"translate(-50%,-50%) scale(2.4)"
+        },
+
+        {
+            transform:"translate(-50%,-50%) scale(0)"
+        }
+
+    ],
+
+    {
+
+        duration:900,
+        easing:"ease-out",
+        fill:"forwards"
+
+    });
+
+    hillGlow.animate(
+
+    [
+
+        {
+            clipPath:"circle(0% at 50% 50%)",
+            opacity:1
+        },
+
+        {
+            clipPath:"circle(150% at 50% 50%)",
+            opacity:0
+        }
+
+    ],
+
+    {
+
+        duration:1800,
+        easing:"cubic-bezier(.2,.8,.2,1)",
+        fill:"forwards"
+
+    });
+
+    setTimeout(()=>{
+
+        firefly.style.display="none";
+
+        hillGlow.style.display="none";
+
+        startLanterns();
+
+    },1800);
 
 }

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Parisienne&display=swap');
+
 /* ==========================================
                 GLOBAL
 ========================================== */
@@ -34,6 +36,83 @@ body{
 
 }
 
+/* ==========================================
+            INTRO SCREEN
+========================================== */
+
+#introScreen{
+
+    position:absolute;
+    inset:0;
+
+    width:100%;
+    height:100%;
+
+    display:flex;
+
+    justify-content:center;
+    align-items:center;
+
+    background:rgba(0,0,0,.75);
+
+    z-index:9999;
+
+}
+
+#introContent{
+
+    text-align:center;
+
+    color:white;
+
+}
+
+#introContent h1{
+
+    font-size:60px;
+
+    margin-bottom:25px;
+
+}
+
+#introContent p{
+
+    font-size:24px;
+
+    margin-bottom:40px;
+
+}
+
+#startButton{
+
+    display:inline-block;
+
+    padding:18px 40px;
+
+    border:2px solid gold;
+
+    border-radius:40px;
+
+    cursor:pointer;
+
+    font-size:24px;
+
+    color:white;
+
+    transition:.3s;
+
+}
+
+#startButton:hover{
+
+    background:gold;
+
+    color:black;
+
+    transform:scale(1.05);
+
+}
+
 
 /* ==========================================
                 SCENE
@@ -42,7 +121,6 @@ body{
 #scene{
 
     position:absolute;
-
     inset:0;
 
     width:100%;
@@ -54,11 +132,11 @@ body{
 
     opacity:1;
 
-    transition:
-    opacity .8s ease,
-    transform 8s linear;
-
     transform:scale(1);
+
+    transition:
+        opacity .8s ease,
+        transform 10s linear;
 
 }
 
@@ -652,47 +730,130 @@ opacity:1;
 
 #skyMessage{
 
-    position:absolute;
+position:absolute;
+inset:0;
 
-    inset:0;
+display:flex;
+justify-content:center;
+align-items:flex-start;
 
-    display:flex;
+padding-top:110px;
 
-    flex-direction:column;
+pointer-events:none;
 
-    justify-content:center;
+z-index:500;
 
-    align-items:center;
+}
 
-    gap:18px;
+.skyPair{
 
-    z-index:500;
+display:flex;
+flex-direction:column;
+align-items:center;
 
-    pointer-events:none;
+gap:18px;
+
+opacity:0;
+
+transform:translateY(20px);
+
+transition:.9s;
+
+}
+
+.skyPair.show{
+
+opacity:1;
+
+transform:translateY(0);
 
 }
 
 .skyLine{
 
-    opacity:0;
+    font-family:"Parisienne", cursive;
 
-    color:#fefefe;
+    font-size:60px;
 
-    font-size:32px;
+    font-weight:300;
 
-    font-weight:400;
-
-    line-height:1.6;
+    font-style:italic;
 
     letter-spacing:1px;
+
+    color:#fffef7;
 
     text-align:center;
 
     text-shadow:
+        0 0 8px rgba(255,255,255,.8),
+        0 0 18px rgba(255,235,180,.8),
+        0 0 35px rgba(255,210,120,.7);
 
-        0 0 12px rgba(255,255,255,.8),
+    animation:textFloat 4s ease-in-out infinite;
 
-        0 0 25px rgba(170,210,255,.55);
+}
+
+@keyframes textFloat{
+
+0%{
+
+transform:translateY(0);
+
+}
+
+50%{
+
+transform:translateY(-6px);
+
+}
+
+100%{
+
+transform:translateY(0);
+
+}
+
+}
+
+/* ==========================================
+        MAGICAL HILL DARKNESS
+========================================== */
+
+/* ==========================================
+        MAGICAL DARKNESS
+========================================== */
+
+#hillGlow{
+
+position:absolute;
+inset:0;
+
+z-index:18;
+
+pointer-events:none;
+
+/* firefly spotlight */
+background:
+radial-gradient(
+
+circle at var(--fx,50%) var(--fy,50%),
+
+rgba(0,0,0,0) 0,
+
+rgba(0,0,0,.12) calc(var(--radius) * .45),
+
+rgba(0,0,0,.45) calc(var(--radius) * .75),
+
+rgba(0,0,0,.80) calc(var(--radius) * 1.1),
+
+rgba(0,0,0,.96) calc(var(--radius) * 1.5),
+
+black calc(var(--radius) * 2)
+
+);
+
+transition:opacity 1.5s ease;
 
 }
 
@@ -744,16 +905,6 @@ opacity:.12;
 
 }
 
-#scene{
-
-transition:
-
-opacity .8s ease,
-
-transform 10s linear;
-
-}
-
 /* ==========================================
             HILLTOP CAMERA
 ========================================== */
@@ -777,5 +928,152 @@ transform 10s linear;
 .hilltopScene{
 
     animation:hilltopZoom 90s linear forwards;
+
+}
+
+/* ==========================================
+        FLOATING LANTERNS
+========================================== */
+
+#lanternContainer{
+
+    position:absolute;
+
+    inset:0;
+
+    overflow:hidden;
+
+    pointer-events:none;
+
+    z-index:25;
+
+}
+
+.lantern{
+
+    position:absolute;
+
+    bottom:-120px;
+
+    width:40px;
+
+    height:65px;
+
+    opacity:.9;
+
+    filter:
+        drop-shadow(0 0 10px rgba(255,220,120,.8))
+        drop-shadow(0 0 25px rgba(255,180,50,.45));
+
+    animation-name:lanternRise;
+
+    animation-timing-function:linear;
+
+    animation-iteration-count:infinite;
+
+}
+
+.lantern::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    border-radius:10px;
+
+    background:
+
+    radial-gradient(
+        ellipse at center,
+        #fff9cf 0%,
+        #ffd46d 35%,
+        #ffb347 75%,
+        #ff9234 100%
+    );
+
+}
+
+.lantern::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+
+    bottom:-8px;
+
+    width:2px;
+
+    height:8px;
+
+    background:#4b2d15;
+
+    transform:translateX(-50%);
+
+}
+
+@keyframes lanternRise{
+
+    0%{
+
+        transform:
+            translateY(0)
+            translateX(0)
+            rotate(-2deg);
+
+        opacity:0;
+
+    }
+
+    10%{
+
+        opacity:.95;
+
+    }
+
+    50%{
+
+        transform:
+            translateY(-50vh)
+            translateX(25px)
+            rotate(2deg);
+
+    }
+
+    100%{
+
+        transform:
+            translateY(-120vh)
+            translateX(-30px)
+            rotate(-3deg);
+
+        opacity:0;
+
+    }
+
+}
+
+.textSpark{
+
+    position:absolute;
+
+    width:5px;
+    height:5px;
+
+    border-radius:50%;
+
+    background:white;
+
+    pointer-events:none;
+
+    z-index:700;
+
+    box-shadow:
+        0 0 8px white,
+        0 0 20px gold,
+        0 0 35px orange;
 
 }
