@@ -5,12 +5,21 @@ import "./style.css";
 ========================================== */
 
 const scenes = {
-    walk: "assets/images/walk.png",
-    slip: "assets/images/slip.png",
-    bounce: "assets/images/bounce.png",
-    click: "assets/images/click.png",
-    celebrate: "assets/images/celebrate.png",
-    letter: "assets/images/letter.png"
+
+walk:"assets/images/scene1_walk.png",
+
+bench:"assets/images/scene2_bench.png",
+
+firefly:"assets/images/scene3_firefly.png",
+
+coverEyes:"assets/images/scene4_covereyes.png",
+
+foxReveal:"assets/images/scene5_fox.png",
+
+letter:"assets/images/scene6_letter.png",
+
+hilltop:"assets/images/scene7_hilltop.png"
+
 };
 
 /* ==========================================
@@ -19,13 +28,82 @@ const scenes = {
 
 const BASE = import.meta.env.BASE_URL;
 
-const fireworksAudio = new Audio(BASE + "assets/music/fireworks.mp3");
-const meiBhagaAudio = new Audio(BASE + "assets/music/mei_bhaga.wav");
+/* ---------- Story Music (Scene 1 → Scene 6) ---------- */
 
-fireworksAudio.volume = 0.8;
-meiBhagaAudio.volume = 0.45;
-meiBhagaAudio.loop = true;
+const storyMusic = new Audio(
+    BASE + "assets/music/we_have_come_a_long_way.mp3"
+);
 
+storyMusic.volume = 0.45;
+storyMusic.loop = false;
+
+/* ---------- Ending Piano (Scene 7) ---------- */
+
+const endingMusic = new Audio(
+    BASE + "assets/music/silent_voice_piano.mp3"
+);
+
+endingMusic.volume = 0;
+endingMusic.loop = true;
+
+
+/* ==========================================
+        PLAY STORY MUSIC
+========================================== */
+
+function playStoryMusic(){
+
+    storyMusic.currentTime = 0;
+
+    storyMusic.play().catch(err=>{
+
+        console.log("Story music blocked until user interaction.");
+
+    });
+
+}
+
+
+/* ==========================================
+        FADE TO ENDING MUSIC
+========================================== */
+
+function fadeToEndingMusic(){
+
+    endingMusic.currentTime = 0;
+    endingMusic.volume = 0;
+
+    endingMusic.play();
+
+    const fade = setInterval(()=>{
+
+        if(storyMusic.volume > 0.02){
+
+            storyMusic.volume -= 0.02;
+
+        }
+
+        if(endingMusic.volume < 0.45){
+
+            endingMusic.volume += 0.02;
+
+        }
+
+        if(storyMusic.volume <= 0.02){
+
+            storyMusic.pause();
+            storyMusic.currentTime = 0;
+
+            storyMusic.volume = 0.45;
+            endingMusic.volume = 0.45;
+
+            clearInterval(fade);
+
+        }
+
+    },100);
+
+}
 
 /* ==========================================
             APP
@@ -38,12 +116,44 @@ const app = document.querySelector("#app");
 const scene = document.createElement("img");
 scene.id = "scene";
 scene.src = scenes.walk;
+scene.style.opacity = "0"; // Hide until story begins
 app.appendChild(scene);
 
-/* ---------- Overlay ---------- */
+
+/* ==========================================
+        INTRO SCREEN
+========================================== */
+
+const intro = document.createElement("div");
+intro.id = "introScreen";
+
+intro.innerHTML = `
+    <div id="introContent">
+
+        <h1>A Little Surprise...</h1>
+
+        <p>
+            Someone asked me to deliver
+            something very special.
+        </p>
+
+        <div id="startButton">
+            ✨ Click to Begin ✨
+        </div>
+
+    </div>
+`;
+
+app.appendChild(intro);
+
+
+/* ==========================================
+            OVERLAY
+========================================== */
 
 const overlay = document.createElement("div");
 overlay.id = "overlay";
+overlay.style.display = "none";     // Don't show yet
 app.appendChild(overlay);
 
 const title = document.createElement("h1");
@@ -53,32 +163,36 @@ overlay.appendChild(title);
 
 const subtitle = document.createElement("p");
 subtitle.id = "subtitle";
-subtitle.innerText = "Delievery for you";
+subtitle.innerText = "Someone sent a little bit of magic ✨";
 overlay.appendChild(subtitle);
 
-/* ---------- Magic Ball ---------- */
 
-const ball = document.createElement("div");
-ball.id = "magicBall";
-ball.style.display = "none";
-app.appendChild(ball);
+/* ==========================================
+            MAGIC FIREFLY
+========================================== */
 
-/* ---------- White Flash ---------- */
+const firefly = document.createElement("div");
+firefly.id = "firefly";
+firefly.style.display = "none";
+app.appendChild(firefly);
+
+
+/* ==========================================
+            WHITE FLASH
+========================================== */
 
 const flash = document.createElement("div");
-
 flash.id = "flash";
-
 app.appendChild(flash);
 
-/* ---------- Letter Glow ---------- */
+
+/* ==========================================
+            LETTER GLOW
+========================================== */
 
 const letterGlow = document.createElement("div");
-
 letterGlow.id = "letterGlow";
-
 letterGlow.style.display = "none";
-
 app.appendChild(letterGlow);
 
 /* ==========================================
@@ -87,25 +201,60 @@ app.appendChild(letterGlow);
 
 let sceneState = "walk";
 
-let clickCount = 0;
+// Firefly interaction
+let fireflyClicks = 0;
 
-let ballVisible = false;
+let fireflyVisible = false;
 
-// Center point where the ball hovers
-const centerX = window.innerWidth * 0.72;
-const centerY = window.innerHeight * 0.68;
+// Firefly floating position
+const centerX = window.innerWidth * 0.52;
+const centerY = window.innerHeight * 0.50;
 
-// Current position
-let x = centerX;
-let y = centerY;
+let fireflyX = centerX;
+let fireflyY = centerY;
 
-// Animation values
-let angle = 0;
-let pulse = 0;
+let fireflyAngle = 0;
+let fireflyPulse = 0;
 
-// Hover size
-let radiusX = 140;
-let radiusY = 90;
+// Hover movement
+const radiusX = 90;
+const radiusY = 50;
+
+/* ==========================================
+        START STORY
+========================================== */
+
+document
+.getElementById("startButton")
+.addEventListener("click", startStory);
+
+function startStory(){
+
+    playStoryMusic();
+
+    intro.animate(
+    [
+        {opacity:1},
+        {opacity:0}
+    ],
+    {
+        duration:800,
+        fill:"forwards"
+    });
+
+    setTimeout(()=>{
+
+        intro.remove();
+
+        overlay.style.display = "flex";
+
+        scene.style.opacity = "1";
+
+        startTimeline();
+
+    },800);
+
+}
 
 /* ==========================================
             CHANGE SCENE
@@ -133,65 +282,78 @@ function showScene(src){
             STORY
 ========================================== */
 
-setTimeout(() => {
+function startTimeline(){
 
-    sceneState = "slip";
-    showScene(scenes.slip);
-
-}, 4500);
-
-setTimeout(() => {
-
-    sceneState = "bounce";
-    showScene(scenes.bounce);
-
-}, 9000);
-
-setTimeout(() => {
-
-    sceneState = "click";
-
-    showScene(scenes.click);
+    // Scene 1 is already visible.
 
     title.innerHTML = "";
+    subtitle.innerHTML = "Someone sent a little bit of magic ✨";
 
-    subtitle.innerHTML = "✨ Charge the Magic Birthday Ball ✨";
 
-    ballVisible = true;
+    /* ---------- Scene 2 ---------- */
 
-    ball.style.display = "block";
+    setTimeout(()=>{
 
-    animateBall();
+        sceneState = "bench";
 
-}, 12500);
+        showScene(scenes.bench);
 
+        subtitle.innerHTML =
+        "A new place... a new beginning.";
+
+    },4000);
+
+
+    /* ---------- Scene 3 ---------- */
+
+    setTimeout(()=>{
+
+        sceneState = "firefly";
+
+        showScene(scenes.firefly);
+
+        subtitle.innerHTML =
+        "✨ Something magical catches your eye...";
+
+        fireflyVisible = true;
+
+        firefly.style.display = "block";
+
+        animateFirefly();
+
+    },8000);
+
+}
+
+
+// Scene 4 and onward will NOT happen automatically.
+// They will happen after the player interacts with the firefly.
 
 
 /* ==========================================
-            FLOATING BALL
+            FLOATING FIREFLY
 ========================================== */
 
-function animateBall() {
+function animateFirefly() {
 
     function loop() {
 
-        if (!ballVisible) return;
+        if (!fireflyVisible) return;
 
-        angle += 0.02;
-        pulse += 0.03;
+        fireflyAngle += 0.02;
+        fireflyPulse += 0.04;
 
-        x = centerX + Math.cos(angle) * radiusX;
-        y = centerY + Math.sin(angle * 1.4) * radiusY;
+        fireflyX = centerX + Math.cos(fireflyAngle) * radiusX;
+        fireflyY = centerY + Math.sin(fireflyAngle * 1.4) * radiusY;
 
-        const scale = 1 + Math.sin(pulse) * 0.08;
+        const scale = 1 + Math.sin(fireflyPulse) * 0.12;
 
-        ball.style.left = x + "px";
-        ball.style.top = y + "px";
+        firefly.style.left = fireflyX + "px";
+        firefly.style.top = fireflyY + "px";
 
-        ball.style.transform = `
+        firefly.style.transform = `
             translate(-50%, -50%)
             scale(${scale})
-            rotate(${Math.sin(angle) * 10}deg)
         `;
 
         requestAnimationFrame(loop);
@@ -203,67 +365,75 @@ function animateBall() {
 }
 
 /* ==========================================
-            CLICK BALL
+            CLICK FIREFLY
 ========================================== */
 
-ball.addEventListener("click",()=>{
+firefly.addEventListener("click", () => {
 
-    clickCount++;
+    fireflyClicks++;
 
-    chargeBall();
+    interactFirefly();
 
 });
 
+
 /* ==========================================
-            CHARGE BALL
+        FIREFLY INTERACTION
 ========================================== */
 
-function chargeBall(){
-    
-    if(clickCount > 5) return;
+function interactFirefly(){
 
-    ball.animate([
+    if(fireflyClicks > 3) return;
+
+    firefly.animate([
 
         {transform:"translate(-50%,-50%) scale(1)"},
 
-        {transform:"translate(-50%,-50%) scale(1.25)"},
+        {transform:"translate(-50%,-50%) scale(1.35)"},
 
         {transform:"translate(-50%,-50%) scale(1)"}
 
     ],{
 
-        duration:180
+        duration:220
 
     });
 
-    ball.style.filter=
-    `brightness(${1+clickCount*0.35})`;
+    firefly.style.filter =
+        `brightness(${1 + fireflyClicks * 0.4})`;
 
-    ball.style.boxShadow=
-    `
-    0 0 ${25+clickCount*15}px gold,
-    0 0 ${70+clickCount*25}px hotpink,
-    0 0 ${120+clickCount*35}px orange
+    firefly.style.boxShadow = `
+        0 0 ${20 + fireflyClicks * 12}px gold,
+        0 0 ${45 + fireflyClicks * 18}px #ffd84d,
+        0 0 ${75 + fireflyClicks * 22}px rgba(255,230,120,.8)
     `;
 
-    subtitle.innerHTML=
-    `✨ Magic Energy : ${clickCount}/5 ✨`;
+    const messages = [
 
-    for(let i=0;i<20;i++){
+    "✨ The little light seems curious...",
+
+    "✨ It's beginning to trust you...",
+
+    "✨ Something wonderful is about to happen..."
+
+    ];
+
+    subtitle.innerHTML = messages[fireflyClicks - 1];
+
+    for(let i=0;i<12;i++){
 
         createSpark();
 
     }
 
-    if(clickCount>=5){
+    if(fireflyClicks >= 3){
 
-    beginCelebration();
-
-
+        revealFox();
 
     }
 
 }
+
 
 /* ==========================================
             MAGIC SPARK
@@ -271,45 +441,38 @@ function chargeBall(){
 
 function createSpark(){
 
-    const s=document.createElement("div");
+    const s = document.createElement("div");
 
-    s.className="spark";
+    s.className = "spark";
 
     app.appendChild(s);
 
-    const sx=x+(Math.random()*80-40);
+    // Sparkles appear around the firefly
+    const sx = fireflyX + (Math.random() * 60 - 30);
+    const sy = fireflyY + (Math.random() * 60 - 30);
 
-    const sy=y+(Math.random()*80-40);
+    s.style.left = sx + "px";
+    s.style.top = sy + "px";
 
-    s.style.left=sx+"px";
-
-    s.style.top=sy+"px";
-
-    const dx=Math.random()*80-40;
-
-    const dy=Math.random()*80-40;
+    const dx = Math.random() * 80 - 40;
+    const dy = Math.random() * 80 - 40;
 
     s.animate([
 
         {
-
-            transform:"translate(0,0) scale(1)",
-
-            opacity:1
-
+            transform: "translate(0,0) scale(1)",
+            opacity: 1
         },
 
         {
-
-            transform:`translate(${dx}px,${dy}px) scale(0)`,
-
-            opacity:0
-
+            transform: `translate(${dx}px,${dy}px) scale(0)`,
+            opacity: 0
         }
 
     ],{
 
-        duration:700
+        duration:700,
+        easing:"ease-out"
 
     });
 
@@ -320,354 +483,78 @@ function createSpark(){
     },700);
 
 }
-
 /* ==========================================
-        BEGIN CELEBRATION
+        FOX REVEAL
 ========================================== */
 
-function beginCelebration(){
+function revealFox(){
 
-    ballVisible = false;
+    fireflyVisible = false;
 
-    ball.style.pointerEvents = "none";
+    firefly.style.display = "none";
 
-    flashScreen();
+    subtitle.innerHTML = "";
+
+
+
+    /* ---------- Scene 4 ---------- */
+
+    sceneState = "coverEyes";
+
+    showScene(scenes.coverEyes);
+
+    title.innerHTML = "";
+
+    subtitle.innerHTML =
+    "🙈 Guess who's here...";
+
+
+
+    /* ---------- Scene 5 ---------- */
 
     setTimeout(()=>{
 
-        explodeBall();
+        sceneState = "foxReveal";
 
-    },220);
+        showScene(scenes.foxReveal);
 
-}
+        subtitle.innerHTML =
+        "🦊 Even from far away... someone still cares.";
 
-/* ==========================================
-        BALL EXPLOSION
-========================================== */
+        scene.animate(
 
-function explodeBall(){
+        [
 
-    ball.style.display="none";
+            {transform:"scale(1.08)"},
 
-    for(let i=0;i<350;i++){
+            {transform:"scale(1.00)"}
 
-        createParticle(x,y);
-
-    }
-
-    cameraShake();
-
-    setTimeout(()=>{
-
-        showCelebration();
-
-    },1400);
-
-    setTimeout(()=>{
-
-    fireworksAudio.currentTime = 0;
-    fireworksAudio.play();
-
-    launchFireworks();
-
-    },600);
-
-}
-
-function flashScreen(){
-
-    flash.animate(
-
-    [
-
-        {opacity:0},
-
-        {opacity:1},
-
-        {opacity:0}
-
-    ],
-
-    {
-
-        duration:500,
-
-        easing:"ease-out"
-
-    });
-
-}
-
-/* ==========================================
-        EXPLOSION PARTICLES
-========================================== */
-
-function createParticle(px,py){
-
-    const p=document.createElement("div");
-
-    p.className="particle";
-
-    app.appendChild(p);
-
-    let angle=Math.random()*Math.PI*2;
-
-    let speed=Math.random()*14+4;
-
-    let vx=Math.cos(angle)*speed;
-
-    let vy=Math.sin(angle)*speed;
-
-    let life=100;
-
-    function update(){
-
-        px+=vx;
-
-        py+=vy;
-
-        vy+=0.12;
-
-        vx*=0.99;
-
-        life--;
-
-        p.style.left=px+"px";
-
-        p.style.top=py+"px";
-
-        p.style.opacity=life/100;
-
-        if(life<=0){
-
-            p.remove();
-
-            return;
-
-        }
-
-        requestAnimationFrame(update);
-
-    }
-
-    update();
-
-}
-
-/* ==========================================
-        FIREWORKS
-========================================== */
-
-function launchFireworks(){
-
-    for(let i=0;i<8;i++){
-
-        setTimeout(()=>{
-
-            let fx=Math.random()*window.innerWidth;
-
-            let fy=Math.random()*window.innerHeight*0.5;
-
-            for(let j=0;j<90;j++){
-
-                createFirework(fx,fy);
-
-            }
-
-        },i*300);
-
-    }
-
-}
-
-function createFirework(x,y){
-
-    const f=document.createElement("div");
-
-    f.className="firework";
-
-    app.appendChild(f);
-
-    let angle=Math.random()*Math.PI*2;
-
-    let speed=Math.random()*8+3;
-
-    let vx=Math.cos(angle)*speed;
-
-    let vy=Math.sin(angle)*speed;
-
-    let life=80;
-
-    function animate(){
-
-        x+=vx;
-
-        y+=vy;
-
-        vy+=0.05;
-
-        life--;
-
-        f.style.left=x+"px";
-
-        f.style.top=y+"px";
-
-        f.style.opacity=life/80;
-
-        if(life<=0){
-
-            f.remove();
-
-            return;
-
-        }
-
-        requestAnimationFrame(animate);
-
-    }
-
-    animate();
-
-}
-
-/* ==========================================
-        CAMERA SHAKE
-========================================== */
-
-function cameraShake(){
-
-    app.animate([
-
-        {transform:"translate(0px,0px)"},
-
-        {transform:"translate(-8px,5px)"},
-
-        {transform:"translate(8px,-5px)"},
-
-        {transform:"translate(-5px,8px)"},
-
-        {transform:"translate(0px,0px)"}
-
-    ],{
-
-        duration:500
-
-    });
-
-}
-
-/* ==========================================
-        CELEBRATION SCENE
-========================================== */
-
-function showCelebration(){
-
-    showScene(scenes.celebrate);
-
-    title.innerHTML="🎉 HAPPY BIRTHDAY 🎉";
-
-    subtitle.innerHTML="Always stay heathy";
-
-    scene.animate(
-
-    [
+        ],
 
         {
 
-            transform:"scale(1.18)"
+            duration:6000,
 
-        },
+            fill:"forwards"
 
-        {
+        });
 
-            transform:"scale(1)"
+    },4000);
 
-        }
 
-    ],
 
-    {
-
-        duration:4500,
-
-        fill:"forwards"
-
-    });
-
-    startConfetti();
-    setTimeout(() => {
-
-    document.querySelectorAll(".confetti").forEach(c => c.remove());
-
-     }, 7000);
-
-    startBalloons();
-
-    setTimeout(showLetterScene,9000);
+    /* ---------- Scene 6 ---------- */
 
     setTimeout(()=>{
 
-    showLetterScene();
+        subtitle.innerHTML =
+        "✨ There's something waiting for you...";
 
-    },8000);
+        showLetterScene();
 
-}
-
-/* ==========================================
-        CONFETTI
-========================================== */
-
-function startConfetti(){
-
-    for(let i=0;i<250;i++){
-
-        const c=document.createElement("div");
-
-        c.className="confetti";
-
-        c.style.left=Math.random()*100+"vw";
-
-        c.style.animationDelay=Math.random()*4+"s";
-
-        c.style.background=
-        `hsl(${Math.random()*360},100%,60%)`;
-
-        app.appendChild(c);
-
-    }
+    },16000);
 
 }
-
-setTimeout(() => {
-
-    document.querySelectorAll(".confetti").forEach(c => c.remove());
-
-},10000);
-
-function startBalloons(){
-
-    for(let i=0;i<18;i++){
-
-        const b=document.createElement("div");
-
-        b.className="balloon";
-
-        b.innerHTML="🎈";
-
-        b.style.left=Math.random()*100+"vw";
-
-        b.style.bottom="-80px";
-
-        b.style.fontSize=(40+Math.random()*35)+"px";
-
-        b.style.animationDuration=(8+Math.random()*5)+"s";
-
-        app.appendChild(b);
-
-    }
-
-}
-
 /* ==========================================
         LETTER SPARK
 ========================================== */
@@ -715,19 +602,15 @@ function createLetterSpark(){
 ========================================== */
 
 function showLetterScene(){
- 
-    fireworksAudio.pause();
-    fireworksAudio.currentTime = 0;
-    
+
     sceneState = "letter";
 
     showScene(scenes.letter);
 
     title.innerHTML = "";
 
-    subtitle.innerHTML = "✨ Click the glowing letter ✨";
+    subtitle.innerHTML = "💌 Someone left you a little message...";
 
-    // make image glow softly
     scene.classList.add("letterScene");
 
 }
@@ -770,9 +653,29 @@ scene.addEventListener("click",(e)=>{
 
         scene.classList.remove("letterScene");
 
+        subtitle.innerHTML = "";
+
+        scene.animate([
+
+        {transform:"scale(1)"},
+
+        {transform:"scale(1.04)"},
+
+        {transform:"scale(1)"}
+ 
+        ],{
+
+        duration:600
+
+        });
+
+        setTimeout(()=>{
+
         openLetter();
 
-}
+        },500);
+
+        }
 });
 
 
@@ -782,26 +685,23 @@ scene.addEventListener("click",(e)=>{
 
 function openLetter(){
 
-    meiBhagaAudio.currentTime = 0;
-    meiBhagaAudio.play()
-    .then(() => {
-    console.log("✅ Fireworks started");
-    })
-    .catch(err => {
-    console.error("❌ Fireworks failed:", err);
-    });
-
-launchFireworks();
-
     // Prevent opening twice
     if(document.getElementById("openLetter")) return;
 
-    // Play opening sound
+    // Play background music
+    meiBhagaAudio.currentTime = 0;
+
+    meiBhagaAudio.play().catch(() => {});
+
+    // Optional paper opening sound
     const audio = document.getElementById("letterAudio");
 
     if(audio){
+
         audio.currentTime = 0;
-        audio.play();
+
+        audio.play().catch(() => {});
+
     }
 
     const letter = document.createElement("div");
@@ -812,46 +712,87 @@ launchFireworks();
 
         <div id="paper">
 
-            <h2> Greetings Madame!!! </h2>
-            <h4> Though miles may stretch both far and wide,<br>
-             Love walks forever by our side.<br>
-             For home is more than walls or land,<br>
-             It's every heart, it's every hand.<br>
+            <h2>A Little Letter For You </h2>
 
-             The roads may lead where dreams begin,<br>
-             Yet home still softly lives within.<br>
-             In every smile, in every prayer,<br>
-             The ones we love are always there.<br>
+            <h4>
 
-             So if your heart feels drawn today <br>
-             To familiar voices far away,<br>
-             Don't hide the tears that gently start—<br>
-             They're simply echoes of the heart.<br><br>
-             
-             Thank you for always being such a wonderful friend to our little idiot.<br>
-             I truly hope she isn't giving you too much trouble! Your friendship means a lot, and <br> 
-             I hope you'll continue to stand by each other through every laugh, every challenge, <br> 
-             and every new chapter that life brings. <br>
+                Dear Friend,
 
-             On your special day, I wish you endless happiness, good health, unforgettable memories, <br>
-             and the strength to achieve every dream you hold close to your heart. May every step you take <br>
-             lead you to something even more beautiful than you imagined. <br>
+                <br><br>
 
-             Wishing you the happiest birthday and a year filled with countless reasons to smile. <br>
-             Happy Birthday! 🎉✨<br>
-             Ab status dekha toh socha nhi wish karoonga toh bolenge kaisa sa hai ye 
-             so thoda kar diya.<br>
-             Once a coder always a coder 😎</h4>
+                Maybe today felt a little lonely.
 
+                <br><br>
+
+                Maybe everyone around you already seemed to know each other.
+
+                <br><br>
+
+                Maybe home suddenly felt much farther away than you expected.
+
+                <br><br>
+
+                But every new place feels unfamiliar before it becomes home.
+
+                <br><br>
+
+                Every friendship begins with one smile...
+
+                one hello...
+
+                one random conversation.
+
+                <br><br>
+
+                The people you'll laugh with tomorrow
+
+                are strangers today.
+
+                <br><br>
+
+                So don't rush.
+
+                Don't lose hope.
+
+                Keep being yourself.
+
+                <br><br>
+
+                You're stronger than you think,
+
+                kinder than you realize,
+
+                and braver than you give yourself credit for.
+
+                <br><br>
+
+                I simply wanted to remind you...
+
+                you're never truly walking alone.
+
+                <br><br>
+
+                Keep smiling.
+
+                Keep believing.
+
+                Keep going.
+
+                <br><br>
+
+                ❤️
+
+            </h4>
 
             <div id="poem"></div>
 
         </div>
+
         <div id="signature">
 
-        <img src="${BASE}assets/images/Wolf boy.jpg" id="wolfImg">
+            <img src="${BASE}assets/images/fox.png" id="wolfImg">
 
-</div>
+        </div>
 
     `;
 
@@ -859,43 +800,209 @@ launchFireworks();
 
     typePoem();
 
+    // Move to final hilltop scene after the letter
+
+    // When the story soundtrack ends,
+// smoothly transition to the piano scene.
+
+storyMusic.onended = () => {
+
+    fadeToEndingMusic();
+
+    letter.animate(
+
+    [
+
+        {
+
+            opacity:1,
+
+            transform:"scale(1)"
+
+        },
+
+        {
+
+            opacity:0,
+
+            transform:"scale(0.96)"
+
+        }
+
+    ],
+
+    {
+
+        duration:1500,
+
+        fill:"forwards",
+
+        easing:"ease"
+
+    });
+
+    setTimeout(()=>{
+
+        letter.remove();
+
+        showHilltopScene();
+
+    },1500);
+
+    };
+
 }
 
 
 /* ==========================================
-            POEM
+        HILLTOP SCENE
 ========================================== */
 
-const poem = [
+function showHilltopScene(){
+
+    fadeToEndingMusic();
+
+    sceneState = "hilltop";
+
+    showScene(scenes.hilltop);
+    scene.animate(
+
+ [
+    { transform:"scale(1.08)" },
+    { transform:"scale(1.00)" }
+ ],
+
+ {
+    duration:90000,
+    fill:"forwards",
+    easing:"linear"
+ });
+
+    title.innerHTML = "";
+
+    subtitle.innerHTML = "";
+
+    typeSkyMessage();
+
+}
+
+/* ==========================================
+        SKY POEM
+========================================== */
+
+const skyPoem = [
+
+"The road may seem so long tonight,",
+"But dawn will bring a warmer light.",
 
 "",
 
-""
+"Though home feels many miles away,",
+"New hearts will brighten every day.",
+
+"",
+
+"A stranger's smile, a gentle hello,",
+"May bloom into a friendship's glow.",
+
+"",
+
+"So lift your head and trust the skies,",
+"For hope is where tomorrow lies.",
+
+"",
+
+"Each little step, though slow it seems,",
+"Is leading you toward brighter dreams.",
+
+"",
+
+"And if the world feels cold somehow,",
+"Just take one breath, be here, be now.",
+
+"",
+
+"The stars above may drift apart,",
+"But they'll still shine inside your heart.",
+
+"",
+
+"So laugh again...",
+"Dream once more...",
+"Open every hidden door.",
+
+"",
+
+"For every ending you can see,",
+"Becomes tomorrow's memory.",
+
+"",
+
+"And through each joy...",
+"And through each storm...",
+
+"",
+
+"May your heart stay forever warm.",
+
+"",
+
+"🌙",
+"I will always be there for you,",
+"No matter what happens.",
 
 ];
 
 
 /* ==========================================
-        TYPEWRITER EFFECT
+        SKY MESSAGE
 ========================================== */
 
-function typePoem(){
+function typeSkyMessage(){
 
-    const area = document.getElementById("poem");
+    const sky = document.createElement("div");
 
-    area.innerHTML = "";
+    sky.id = "skyMessage";
+
+    app.appendChild(sky);
 
     let line = 0;
 
     function next(){
 
-        if(line >= poem.length) return;
+        if(line >= skyPoem.length) return;
 
-        area.innerHTML += poem[line] + "<br>";
+        const p = document.createElement("div");
+
+        p.className = "skyLine";
+
+        p.innerHTML = skyPoem[line];
+
+        sky.appendChild(p);
+
+        p.animate([
+
+            {
+                opacity:0,
+                transform:"translateY(20px)"
+            },
+
+            {
+                opacity:1,
+                transform:"translateY(0px)"
+            }
+
+        ],{
+
+            duration:1800,
+            fill:"forwards",
+            easing:"ease"
+
+        });
 
         line++;
 
-        setTimeout(next,800);
+        setTimeout(next,2400);
 
     }
 
