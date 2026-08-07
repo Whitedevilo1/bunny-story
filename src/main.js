@@ -701,7 +701,7 @@ function openLetter(){
 
             <h4>
 
-                Dear Friend,
+                Dear Chomu,
 
                 <br><br>
 
